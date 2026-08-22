@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  role         String    @default("PASSENGER")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  bookings     Booking[]
+  drivenBuses  Bus[]     @relation("BusDriver")
+  scannedTickets Ticket[] @relation("TicketScanner")
+}
+
+model Route {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  origin      String
+  destination String
+  distanceKm  Float
+  durationMin Int
+  baseFare    Float
+  active      Boolean @default(true)
+
+  stops Stop[]
+  trips Trip[]
+}
+
+model Stop {
+  id       String @id @default(cuid())
+  routeId  String
+  name     String
+  lat      Float
+  lng      Float
+  sequence Int
+  /// Minutes from route departure at which this stop is normally reached.
+  offsetMin Int
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([routeId, sequence])
+}
+
+model Bus {
+  id          String  @id @default(cuid())
+  plateNumber String  @unique
+  model       String
+  seatRows    Int
+  seatColumns Int
+  amenities   String  @default("")
+  status      String  @default("ACTIVE")
+  driverId    String?
+
+  driver   User?          @relation("BusDriver", fields: [driverId], references: [id], onDelete: SetNull)
+  trips    Trip[]
+  devices  TrackingDevice[]
+  pings    LocationPing[]
+}
+
+model Trip {
+  id        String   @id @default(cuid())
+  routeId   String
+  busId     String
+  departAt  DateTime
+  arriveAt  DateTime
+  fare      Float
+  status    String   @default("SCHEDULED")
+  createdAt DateTime @default(now())
+
+  route    Route          @relation(fields: [routeId], references: [id])
+  bus      Bus            @relation(fields: [busId], references: [id])
+  bookings Booking[]
+  seats    BookingSeat[]
+  pings    LocationPing[]
+
+  @@index([departAt])
+}
+
+model Booking {
+  id            String   @id @default(cuid())
+  reference     String   @unique
+  userId        String
+  tripId        String
+  status        String   @default("HELD")
+  totalAmount   Float
+  holdExpiresAt DateTime
+  paymentRef    String?
+  paidAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip  Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  seats BookingSeat[]
+
+  @@index([userId])
+}
+
+model BookingSeat {
+  id            String @id @default(cuid())
+  bookingId     String
+  tripId        String
+  seatNumber    String
+  passengerName String
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  trip    Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  ticket  Ticket?
+
+  @@unique([tripId, seatNumber])
+}
+
+model Ticket {
+  id            String    @id @default(cuid())
+  bookingSeatId String    @unique
+  serial        String    @unique
+  status        String    @default("VALID")
+  scannedAt     DateTime?
+  scannedById   String?
+  createdAt     DateTime  @default(now())
+
+  bookingSeat BookingSeat @relation(fields: [bookingSeatId], references: [id], onDelete: Cascade)
+  scannedBy   User?       @relation("TicketScanner", fields: [scannedById], references: [id], onDelete: SetNull)
+}
+
+model TrackingDevice {
+  id        String   @id @default(cuid())
+  busId     String
+  label     String
+  tokenHash String   @unique
+  revoked   Boolean  @default(false)
+  lastSeenAt DateTime?
+  createdAt DateTime @default(now())
+
+  bus Bus @relation(fields: [busId], references: [id], onDelete: Cascade)
+}
+
+model LocationPing {
+  id         String   @id @default(cuid())
+  busId      String
+  tripId     String?
+  lat        Float
+  lng        Float
+  speedKph   Float    @default(0)
+  heading    Float    @default(0)
+  recordedAt DateTime @default(now())
+
+  bus  Bus   @relation(fields: [busId], references: [id], onDelete: Cascade)
+  trip Trip? @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([busId, recordedAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String   @default("")
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
