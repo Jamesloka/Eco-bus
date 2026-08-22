@@ -128,15 +128,45 @@ export function LiveMap({ tripId }: { tripId?: string }) {
   );
 }
 
+const FOLLOW_MAX_ZOOM = 12;
+
 function FitToVehicles({ vehicles }: { vehicles: Vehicle[] }) {
   const map = useMap();
   const fitted = useRef(false);
+  const following = useRef(true);
+  const programmatic = useRef(false);
 
   useEffect(() => {
-    if (fitted.current || vehicles.length === 0) return;
+    const stopFollowing = () => {
+      if (!programmatic.current) following.current = false;
+    };
+    const clearProgrammatic = () => {
+      programmatic.current = false;
+    };
+    map.on("dragstart", stopFollowing);
+    map.on("zoomstart", stopFollowing);
+    map.on("moveend", clearProgrammatic);
+    return () => {
+      map.off("dragstart", stopFollowing);
+      map.off("zoomstart", stopFollowing);
+      map.off("moveend", clearProgrammatic);
+    };
+  }, [map]);
+
+  useEffect(() => {
+    if (vehicles.length === 0) return;
     const bounds = L.latLngBounds(vehicles.map((vehicle) => [vehicle.lat, vehicle.lng] as [number, number]));
-    map.fitBounds(bounds.pad(0.4));
-    fitted.current = true;
+
+    if (!fitted.current) {
+      programmatic.current = true;
+      map.fitBounds(bounds.pad(0.4), { maxZoom: FOLLOW_MAX_ZOOM });
+      fitted.current = true;
+      return;
+    }
+
+    if (!following.current || map.getBounds().contains(bounds)) return;
+    programmatic.current = true;
+    map.flyToBounds(bounds.pad(0.4), { maxZoom: FOLLOW_MAX_ZOOM, duration: 0.75 });
   }, [map, vehicles]);
 
   return null;
