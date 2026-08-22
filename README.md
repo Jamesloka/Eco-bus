@@ -75,9 +75,22 @@ npm run simulate            # optional: -- --base http://localhost:3000 --interv
 | `npm run build`     | Production build                         |
 | `npm run lint`      | ESLint                                   |
 | `npm run typecheck` | TypeScript, no emit                      |
+| `npm test`          | Vitest unit tests                        |
+| `npm run test:coverage` | Unit tests with a coverage report     |
 | `npm run seed`      | Seed routes, buses, trips, users         |
 | `npm run simulate`  | Emit GPS pings for in-transit trips      |
 | `npm run db:reset`  | Drop, re-migrate and re-seed the database |
+
+## Tests
+
+Unit tests live in `tests/` and cover the domain logic in `src/lib` plus the request middleware.
+They run in Node with Prisma, `next/headers` and time mocked, so no database or server is needed.
+Requires Node >= 22.12.
+
+```bash
+npm test
+npm run test:coverage
+```
 
 ## API overview
 
