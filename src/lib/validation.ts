@@ -9,7 +9,7 @@ const password = z
 
 export const registerSchema = z.object({
   name: z.string().min(2).max(80),
-  email: z.string().email().max(160),
+  email: z.email().max(160),
   phone: z
     .string()
     .regex(/^\+?[0-9]{7,15}$/, "Enter a valid phone number")
@@ -19,7 +19,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email().max(160),
+  email: z.email().max(160),
   password: z.string().min(1).max(200),
 });
 
@@ -57,7 +57,7 @@ export const pingSchema = z.object({
   speedKph: z.number().min(0).max(200).default(0),
   heading: z.number().min(0).max(360).default(0),
   tripId: z.string().optional(),
-  recordedAt: z.string().datetime().optional(),
+  recordedAt: z.iso.datetime().optional(),
 });
 
 export const validateTicketSchema = z.object({
@@ -75,6 +75,6 @@ export const createBusSchema = z.object({
 export const createTripSchema = z.object({
   routeId: z.string().min(1),
   busId: z.string().min(1),
-  departAt: z.string().datetime(),
+  departAt: z.iso.datetime(),
   fare: z.number().positive().max(100000),
 });
