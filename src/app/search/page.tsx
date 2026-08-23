@@ -8,15 +8,22 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ origin?: string; destination?: string; date?: string }>;
 
+function departureWindow(date?: string) {
+  if (date) {
+    return { dayStart: new Date(`${date}T00:00:00.000Z`), dayEnd: new Date(`${date}T23:59:59.999Z`) };
+  }
+
+  const now = Date.now();
+  return { dayStart: new Date(now), dayEnd: new Date(now + 14 * 24 * 60 * 60 * 1000) };
+}
+
 export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const routes = await prisma.route.findMany({ where: { active: true } });
   const origins = [...new Set(routes.map((route) => route.origin))];
   const destinations = [...new Set(routes.map((route) => route.destination))];
 
-  const date = params.date;
-  const dayStart = date ? new Date(`${date}T00:00:00.000Z`) : new Date();
-  const dayEnd = date ? new Date(`${date}T23:59:59.999Z`) : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  const { dayStart, dayEnd } = departureWindow(params.date);
 
   const trips = await prisma.trip.findMany({
     where: {

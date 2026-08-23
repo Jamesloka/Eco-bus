@@ -4,7 +4,7 @@ A full-stack web application for ECO Bus Company: passengers search departures, 
 seat, pay, and receive a scannable QR e-ticket; operations staff manage the fleet, validate tickets
 at the gate, and watch every bus move on a live map.
 
-Built with Next.js 15 (App Router) + TypeScript, Prisma (SQLite by default), Tailwind CSS and
+Built with Next.js 16 (App Router) + TypeScript, Prisma 7 (SQLite by default), Tailwind CSS 4 and
 Leaflet/OpenStreetMap.
 
 ## Features
@@ -37,12 +37,14 @@ Leaflet/OpenStreetMap.
 - In-memory fixed-window rate limiting on login, registration, booking, payment, scanning and GPS
   ingest (swap for Redis when running more than one instance).
 - Tracking-device tokens are stored as SHA-256 hashes and shown only once at issue time.
-- Security headers + CSP applied in middleware; `/bookings` and `/admin` are gated by middleware.
+- Security headers + CSP applied in the proxy; `/bookings` and `/admin` are gated by the proxy.
 - Double booking is prevented by a `@@unique([tripId, seatNumber])` constraint, not app logic.
 - Sensitive actions are written to an `AuditLog` table.
 - Payments are a stub: the API only ever receives a provider token, never card data.
 
 ## Getting started
+
+Node 20.19+ (22.13+ or 24+ recommended) is required.
 
 ```bash
 npm install
@@ -51,6 +53,9 @@ npx prisma migrate dev
 npm run seed
 npm run dev               # http://localhost:3000
 ```
+
+Paths in `DATABASE_URL` are resolved from the project root (`prisma.config.ts`), and Prisma Client is
+generated into `src/generated/prisma` by `npm install`.
 
 Seeded accounts (password `EcoBus#2024`):
 
@@ -96,5 +101,6 @@ npm run simulate            # optional: -- --base http://localhost:3000 --interv
 ## Deploying
 
 The default datasource is SQLite for zero-setup local development. For production, point
-`datasource db` in `prisma/schema.prisma` at `postgresql`, set `DATABASE_URL`, run
-`npx prisma migrate deploy`, and replace the in-memory rate limiter with a shared store.
+`datasource db` in `prisma/schema.prisma` at `postgresql`, swap the driver adapter in
+`src/lib/prisma.ts` for `@prisma/adapter-pg`, set `DATABASE_URL`, run `npx prisma migrate deploy`,
+and replace the in-memory rate limiter with a shared store.
