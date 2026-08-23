@@ -4,11 +4,10 @@
  *
  * Usage: npm run simulate -- [--base http://localhost:3000] [--interval 5]
  */
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
 import { createHash, randomBytes } from "crypto";
 import { bearing, haversineKm, pointAlongPath } from "../src/lib/geo";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma";
 
 const args = process.argv.slice(2);
 const baseUrl = readFlag("--base") ?? "http://localhost:3000";

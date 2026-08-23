@@ -10,7 +10,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-12">
       <section className="card overflow-hidden">
-        <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 px-6 py-12 text-white sm:px-10">
+        <div className="bg-linear-to-br from-emerald-600 to-emerald-800 px-6 py-12 text-white sm:px-10">
           <p className="text-sm font-semibold uppercase tracking-widest text-emerald-100">ECO Bus Company</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">
             Book your seat, pay securely, and watch your bus arrive in real time.
