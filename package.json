@@ -14,12 +14,11 @@
     "simulate": "tsx scripts/simulate-tracking.ts",
     "postinstall": "prisma generate"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
-    "@prisma/client": "^6.3.1",
+    "@prisma/adapter-better-sqlite3": "^7.9.1",
+    "@prisma/client": "^7.9.1",
     "bcryptjs": "^2.4.3",
+    "dotenv": "^17.4.2",
     "jose": "^6.2.9",
     "leaflet": "^1.9.4",
     "next": "^16.3.1",
@@ -41,7 +40,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.3.1",
     "postcss": "^8.5.26",
-    "prisma": "^6.3.1",
+    "prisma": "^7.9.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.12",
     "typescript": "^5"

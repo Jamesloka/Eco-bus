@@ -1,8 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "crypto";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma";
 
 type StopSeed = { name: string; lat: number; lng: number; offsetMin: number };
 
